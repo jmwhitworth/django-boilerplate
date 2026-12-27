@@ -19,7 +19,11 @@ Includes a `common` app which has some base models/utils derived from HackSoftwa
 
 Includes a `users` app which overrides the default `User` model. It add no extra functionality out of the gate, but having it in place in a project from day 1 ensures that there's no complications in the future in the common situation where you need to add fields to the user model.
 
-Includes Dockerfile and compose file for containerisation. It's tailored towards deploying via Dokploy, but can be easily modified.
+Includes Dockerfile and compose file for containerisation. It's tailored towards deploying to Docker Swarm via Dokploy, but can be easily modified.
+
+## Deploying
+
+The compose file runs a prebuilt image, set by `IMAGE_NAME` and `VERSION`. `SITE_DOMAIN` must be one of the production `ALLOWED_HOSTS`, as the web healthcheck requests `/robots.txt` with it as the `Host` header.
 
 ## Prettifying
 
@@ -30,3 +34,17 @@ There's 3 packages for making things pretty:
 - rustywind
 
 These can be ran individually, but there's also a `prettify.sh` bash script to make it a bit easier.
+
+## Releasing
+
+Bump the version with `bump-my-version`:
+
+```sh
+uv run bump-my-version bump patch  # or minor / major
+```
+
+This updates `pyproject.toml`, `uv.lock`, `package.json` and `package-lock.json`. It doesn't commit or tag. Once the bump is committed and pushed, publishing a GitHub release tagged `vX.Y.Z` builds the container image.
+
+## Starting a new project
+
+Replace `django-boilerplate` in `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` and `.env.sample`, and `django_boilerplate` in the service names in `docker-compose.yml`. The service names need to be unique on the shared `dokploy-network`.

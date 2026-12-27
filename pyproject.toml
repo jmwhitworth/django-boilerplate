@@ -21,6 +21,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "black>=26.5.1",
+    "bump-my-version>=1.9.0",
     "coverage>=7.15.3",
     "django-debug-toolbar>=7.0.0",
     "django-zeal>=2.2.2",
@@ -28,3 +29,33 @@ dev = [
     "factory-boy>=3.3.3",
     "isort>=8.0.1",
 ]
+
+[tool.bumpversion]
+commit = false
+tag = false
+allow_dirty = true
+
+[[tool.bumpversion.files]]
+filename = "uv.lock"
+search = """name = "django-boilerplate"
+version = "{current_version}""""
+replace = """name = "django-boilerplate"
+version = "{new_version}""""
+
+[[tool.bumpversion.files]]
+glob = "package*.json"
+search = """
+    "name": "django-boilerplate",
+    "version": "{current_version}""""
+replace = """
+    "name": "django-boilerplate",
+    "version": "{new_version}""""
+
+[[tool.bumpversion.files]]
+filename = "package-lock.json"
+search = """
+            "name": "django-boilerplate",
+            "version": "{current_version}""""
+replace = """
+            "name": "django-boilerplate",
+            "version": "{new_version}""""
