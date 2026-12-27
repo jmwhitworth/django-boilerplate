@@ -9,6 +9,7 @@ This is a template repository for starting new django projects the way I like it
 - Tailwind v4
 - `whitenoise`
 - `django-tasks-db`
+- `django-storages` for S3-compatible media storage
 - In local/development:
     - `django-debug-toolbar`
     - `django-zeal` for N+1 detection
@@ -24,6 +25,12 @@ Includes Dockerfile and compose file for containerisation. It's tailored towards
 ## Deploying
 
 The compose file runs a prebuilt image, set by `IMAGE_NAME` and `VERSION`. `SITE_DOMAIN` must be one of the production `ALLOWED_HOSTS`, as the web healthcheck requests `/robots.txt` with it as the `Host` header.
+
+Custom error pages, `noindex` headers outside production, and canonical and Open Graph tags are included. Set `SITE_NAME`, `SITE_TAGLINE` and `OG_IMAGE`, and replace `public/favicon.svg`.
+
+## Media
+
+Media is stored in `MEDIA_ROOT` unless `MEDIA_BUCKET_NAME` is set. Django only serves local media when `DEBUG` is on and the compose file has no volumes, so deployed projects with uploads need a bucket.
 
 ## Prettifying
 

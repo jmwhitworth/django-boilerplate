@@ -5,6 +5,7 @@ from django.test import RequestFactory, override_settings
 
 from common.tests.base import TestCase
 from common.utils import (
+    absolute_media_url,
     absolute_url,
     is_local,
     is_production,
@@ -63,3 +64,17 @@ class absolute_url__TestCase(TestCase):
     def test_falls_back_to_request_host(self):
         request = RequestFactory().get("/", HTTP_HOST="localhost")
         self.assertEqual(absolute_url("/foo/", request), "http://localhost/foo/")
+
+
+class absolute_media_url__TestCase(TestCase):
+    @override_settings(SITE_URL="https://foobar.example")
+    def test_keeps_urls_that_are_already_absolute(self):
+        url = "https://media.example/foo.png"
+        self.assertEqual(absolute_media_url(url), url)
+
+    @override_settings(SITE_URL="https://foobar.example")
+    def test_makes_local_urls_absolute(self):
+        self.assertEqual(
+            absolute_media_url("/media/foo.png"),
+            "https://foobar.example/media/foo.png",
+        )

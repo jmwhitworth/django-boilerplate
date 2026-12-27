@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 from .base import *
 
@@ -35,6 +36,10 @@ STORAGES = {
     },
 }
 
+# Uploads and deletes made locally go to the bucket too
+if MEDIA_BUCKET_NAME and not TESTING:
+    STORAGES["default"] = MEDIA_BUCKET_STORAGE
+
 TASKS = {
     "default": {
         "BACKEND": "django.tasks.backends.immediate.ImmediateBackend",
@@ -55,6 +60,10 @@ DJANGO_VITE = {
 
 # More verbose logging locally, unless LOG_LEVEL says otherwise
 LOGGING["root"]["level"] = os.environ.get("LOG_LEVEL", "DEBUG").upper()
+# The bucket's AWS client logs every request in detail at DEBUG
+LOGGING["loggers"] = {
+    name: {"level": "INFO"} for name in ("boto3", "botocore", "s3transfer", "urllib3")
+}
 
 ENABLE_ZEAL = os.environ.get("ENABLE_ZEAL", "False") == "True"
 if ENABLE_ZEAL and not TESTING:
@@ -80,6 +89,9 @@ if TESTING:
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         }
     }
+
+    # Keep test uploads out of the real MEDIA_ROOT
+    MEDIA_ROOT = tempfile.mkdtemp(prefix="test_media_")
 
     # Use a fast password hasher to speed up tests that create users
     PASSWORD_HASHERS = [

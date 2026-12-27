@@ -1,5 +1,5 @@
 # Python build stage for dependencies via uv
-FROM python:3.13-slim AS pythonbuilder
+FROM python:3.14-slim AS pythonbuilder
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
@@ -14,7 +14,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-install-project --no-dev && rm -rf $UV_CACHE_DIR
 
 # Node build stage for static assets
-FROM node:22.21-slim AS nodebuilder
+FROM node:26.15-slim AS nodebuilder
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ RUN npm install
 RUN npm run build
 
 # Final runtime stage
-FROM python:3.13-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH"

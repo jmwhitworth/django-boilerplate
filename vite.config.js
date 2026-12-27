@@ -4,7 +4,7 @@ import autoprefixer from 'autoprefixer'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-    publicDir: resolve(__dirname, 'public'),
+    publicDir: resolve(import.meta.dirname, 'public'),
     plugins: [tailwindcss()],
 
     root: resolve('./src'),
@@ -30,7 +30,7 @@ export default defineConfig({
     resolve: {
         extensions: ['.js', '.ts', '.css', 'ico'],
         alias: {
-            '@': resolve(__dirname, 'src'),
+            '@': resolve(import.meta.dirname, 'src'),
         },
     },
     css: {
@@ -45,8 +45,16 @@ export default defineConfig({
         manifest: true,
         sourcemap: true,
         target: 'es2015',
+        // Lightning CSS reads target 'es2015' as ancient browsers and bloats the CSS with fallbacks; these are Vite 8's baseline-widely-available browsers
+        cssTarget: [
+            'chrome111',
+            'edge111',
+            'firefox114',
+            'safari16.4',
+            'ios16.4',
+        ],
         emptyOutDir: true,
-        rollupOptions: {
+        rolldownOptions: {
             input: {
                 main: resolve('./src/js/main.js'),
                 css: resolve('./src/css/styles.css'),

@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.conf import settings
 
 
@@ -30,3 +32,10 @@ def absolute_url(path: str, request=None) -> str:
     if settings.SITE_URL or request is None:
         return f"{settings.SITE_URL}{path}"
     return request.build_absolute_uri(path)
+
+
+def absolute_media_url(url: str, request=None) -> str:
+    """Media on the bucket's own domain is already absolute; local media isn't."""
+    if urlsplit(url).netloc:
+        return url
+    return absolute_url(url, request)

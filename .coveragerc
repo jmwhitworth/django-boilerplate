@@ -4,7 +4,7 @@ omit =
     */migrations/*
     */tests/*
     manage.py
-    transakt/settings/*
+    website/settings/*
     */wsgi.py
     */asgi.py
     */__init__.py

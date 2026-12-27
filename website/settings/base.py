@@ -63,6 +63,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "common.middleware.noindex_outside_production",
 ]
 
 ROOT_URLCONF = "website.urls"
@@ -81,6 +82,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "common.context_processors.environment",
+                "common.context_processors.site",
             ],
         },
     },
@@ -179,6 +181,28 @@ STATICFILES_DIRS = [
 STATIC_ROOT = os.path.join(BASE_DIR, "assets")
 STATIC_URL = "/assets/"
 
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", "") or os.path.join(BASE_DIR, "media")
+MEDIA_URL = "/media/"
+
+# S3-compatible bucket (e.g. Cloudflare R2) for media, used when MEDIA_BUCKET_NAME is set
+MEDIA_BUCKET_NAME = os.environ.get("MEDIA_BUCKET_NAME", "")
+MEDIA_BUCKET_STORAGE = {
+    "BACKEND": "storages.backends.s3.S3Storage",
+    "OPTIONS": {
+        "bucket_name": MEDIA_BUCKET_NAME,
+        "endpoint_url": os.environ.get("MEDIA_BUCKET_ENDPOINT_URL") or None,
+        "access_key": os.environ.get("MEDIA_BUCKET_ACCESS_KEY_ID", ""),
+        "secret_key": os.environ.get("MEDIA_BUCKET_SECRET_ACCESS_KEY", ""),
+        # R2 only accepts "auto" as a region
+        "region_name": "auto",
+        "signature_version": "s3v4",
+        "custom_domain": os.environ.get("MEDIA_BUCKET_CUSTOM_DOMAIN") or None,
+        # Media is public, so URLs are plain rather than signed and expiring
+        "querystring_auth": False,
+        "file_overwrite": False,
+    },
+}
+
 # Django Vite settings
 # https://github.com/MrBin99/django-vite?tab=readme-ov-file
 DJANGO_VITE = {
@@ -209,6 +233,13 @@ EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False") == "True"
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
+
+
+# Site
+SITE_NAME = os.environ.get("SITE_NAME", "") or "Django boilerplate"
+SITE_TAGLINE = os.environ.get("SITE_TAGLINE", "")
+# A 1200x630 image in public/ for link previews, e.g. "og-image.png"
+OG_IMAGE = os.environ.get("OG_IMAGE", "")
 
 
 # Logging

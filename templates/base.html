@@ -1,14 +1,35 @@
 {% load static django_vite %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
     <head>
         <meta charset="utf-8" />
-        <title>{% block title %}Django boilerplate{% endblock %}</title>
+        <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
 
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="{% block meta_description %}{{ SITE_TAGLINE }}{% endblock %}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="{{ SITE_NAME }}" />
+        <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}" />
+        <meta property="og:description" content="{% block og_description %}{{ SITE_TAGLINE }}{% endblock %}" />
+        <meta property="og:url" content="{{ canonical_url|default:PAGE_URL }}" />
+        {% block og_image %}
+            {% if OG_IMAGE_URL %}
+                <meta property="og:image" content="{{ OG_IMAGE_URL }}" />
+                <meta property="og:image:alt" content="{{ SITE_NAME }}" />
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta name="twitter:card" content="summary_large_image" />
+            {% endif %}
+        {% endblock %}
         <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
-        <link rel="alternate icon" type="image/png" href="{% static 'favicon.png' %}">
+        {% block robots %}
+            {% if noindex %}
+                <meta name="robots" content="noindex, follow" />
+            {% else %}
+                <link rel="canonical" href="{{ canonical_url|default:PAGE_URL }}" />
+            {% endif %}
+        {% endblock %}
 
         {% block extra_css %}
             {# Override this in templates to add extra stylesheets #}
@@ -21,7 +42,11 @@
     </head>
 
     <body class="{% block body_class %}{% endblock %}">
-        {% block content %}{% endblock %}
+        <a class="sr-only focus:not-sr-only" href="#main">Skip to content</a>
+
+        <main id="main">
+            {% block content %}{% endblock %}
+        </main>
 
         {% block extra_js %}
         {# Override this in templates to add extra javascript #}

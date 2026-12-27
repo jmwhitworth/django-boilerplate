@@ -9,7 +9,7 @@ ALLOWED_HOSTS = [
 ]
 
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ORIGINS = [
+CORS_ALLOWED_ORIGINS = [
     "https://my.domain",
     "https://www.my.domain",
 ]
@@ -22,3 +22,6 @@ CSRF_TRUSTED_ORIGINS = [
 INTERNAL_IPS = [
     "127.0.0.1",
 ]
+
+if MEDIA_BUCKET_NAME:
+    STORAGES["default"] = MEDIA_BUCKET_STORAGE
