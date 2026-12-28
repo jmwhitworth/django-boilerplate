@@ -1,40 +1,37 @@
-x-app: &app
-  image: ${IMAGE_NAME:?set IMAGE_NAME}:${VERSION:-latest}
-  env_file:
-    - .env
-  networks:
-    - dokploy-network
-
 services:
-  django_boilerplate_web:
-    <<: *app
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-django}_web
+    # Commented out as Dokploy uses traefik for routing
+    #ports:
+      #- "8000:8000"
+    env_file:
+      - .env
+    networks:
+      - dokploy-network
     command: >
       sh -c "
         python ./manage.py migrate --no-input &&
         exec gunicorn website.wsgi --bind 0.0.0.0:8000 --access-logfile -
       "
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/robots.txt', headers={'Host': '${SITE_DOMAIN:?set SITE_DOMAIN}'}), timeout=5)"
-      interval: 10s
-      timeout: 6s
-      retries: 3
-      start_period: 120s
-    deploy:
-      update_config:
-        order: start-first
-        failure_action: rollback
-        monitor: 30s
 
-  django_boilerplate_worker:
-    <<: *app
-    command: ["python", "./manage.py", "db_worker"]
-    stop_grace_period: 2m
-    deploy:
-      replicas: ${WORKER_REPLICAS:-1}
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-django}_worker
+    depends_on:
+      - web
+    env_file:
+      - .env
+    networks:
+      - dokploy-network
+    command: >
+      sh -c "
+        python ./manage.py db_worker
+      "
 
 networks:
   dokploy-network:
