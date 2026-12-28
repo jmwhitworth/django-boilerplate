@@ -21,17 +21,21 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ${PROJECT_NAME:-django}_worker
     depends_on:
       - web
     env_file:
       - .env
     networks:
       - dokploy-network
+    # Only the web service migrates, so wait for it
     command: >
       sh -c "
-        python ./manage.py db_worker
+        trap exit TERM;
+        until python ./manage.py migrate --check; do sleep 5; done &&
+        exec python ./manage.py db_worker
       "
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
 
 networks:
   dokploy-network:

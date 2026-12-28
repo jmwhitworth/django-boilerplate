@@ -1,3 +1,7 @@
+# Secrets and history
+.env
+.git
+
 # Django project
 /media/
 /static/

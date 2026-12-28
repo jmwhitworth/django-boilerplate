@@ -24,6 +24,8 @@ services:
       retries: 3
       start_period: 120s
     deploy:
+      labels:
+        - traefik.swarm.lbswarm=true
       update_config:
         order: start-first
         failure_action: rollback
@@ -31,7 +33,13 @@ services:
 
   django_boilerplate_worker:
     <<: *app
-    command: ["python", "./manage.py", "db_worker"]
+    # Only the web service migrates, so wait for it
+    command: >
+      sh -c "
+        trap exit TERM;
+        until python ./manage.py migrate --check; do sleep 5; done &&
+        exec python ./manage.py db_worker
+      "
     stop_grace_period: 2m
     deploy:
       replicas: ${WORKER_REPLICAS:-1}
