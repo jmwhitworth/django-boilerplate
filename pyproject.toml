@@ -1,6 +1,6 @@
 [project]
 name = "django-boilerplate"
-version = "1.0.3"
+version = "1.0.4"
 description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "jmwhitworth", email = "jackmartinwhit@gmail.com" }]

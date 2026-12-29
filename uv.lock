@@ -223,7 +223,7 @@ wheels = [
 
 [[package]]
 name = "django-boilerplate"
-version = "1.0.3"
+version = "1.0.4"
 source = { virtual = "." }
 dependencies = [
     { name = "django" },
