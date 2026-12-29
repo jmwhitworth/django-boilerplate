@@ -4,22 +4,22 @@
 import os
 import sys
 
-LOCAL_SUFFIX = ".settings.local"
 
-
-def use_testing_settings_for_local_tests(argv):
-    """`manage.py test` with a Theme's local settings runs under that Theme's testing settings instead."""
+def use_testing_settings_for_tests(argv):
+    """
+    `manage.py test` runs under the Theme's testing settings whichever of its
+    settings were chosen, so no test reaches a real environment's bucket.
+    """
     settings_module = os.environ.setdefault(
         "DJANGO_SETTINGS_MODULE", "website.settings.production"
     )
-    if argv[1:2] == ["test"] and settings_module.endswith(LOCAL_SUFFIX):
-        os.environ["DJANGO_SETTINGS_MODULE"] = (
-            settings_module.removesuffix(LOCAL_SUFFIX) + ".settings.testing"
-        )
+    settings_package = settings_module.rpartition(".")[0]
+    if argv[1:2] == ["test"] and settings_package.endswith(".settings"):
+        os.environ["DJANGO_SETTINGS_MODULE"] = f"{settings_package}.testing"
 
 
 def main():
-    use_testing_settings_for_local_tests(sys.argv)
+    use_testing_settings_for_tests(sys.argv)
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
